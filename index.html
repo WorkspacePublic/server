@@ -1,26 +1,516 @@
-Sedang mencari travel Pangandaran Bandung, travel Pangandaran Jabodetabek, travel Majalengka, atau antar jemput bandara yang nyaman?
-Liberty Trans siap menemani perjalanan Anda dengan layanan yang aman, nyaman, dan terpercaya.
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liberty Trans - E-Ticket</title>
+    
+    <!-- Menggunakan Tailwind CSS untuk styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Menggunakan Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
-✨ Layanan Liberty Trans:
-🚐 Travel Reguler Pangandaran – Bandung – Jabodetabek – Majalengka
-🚐 Charter Mobil / Carter Travel
-✈️ Antar Jemput Bandara
-📦 Kirim Paket Barang & Dokumen
-👨‍👩‍👧‍👦 Perjalanan Keluarga / Rombongan
-📍 Drop In – Drop Out Bandara
+    <!-- Menggunakan html2canvas untuk mengubah tiket menjadi gambar -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
-📍 Rute Populer:
-Pangandaran ⇄ Bandung
-Pangandaran ⇄ Jabodetabek (Jakarta, Bogor, Depok, Tangerang, Bekasi)
-Pangandaran ⇄ Majalengka
-Bandung ⇄ Bandara
-Pangandaran ⇄ Bandara
+    <style>
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
 
-Menjelang Lebaran, biasanya kebutuhan travel semakin meningkat.
-Jika sudah merencanakan mudik atau perjalanan, booking lebih awal bisa membuat perjalanan lebih tenang dan nyaman.
+        /* Menghilangkan panah spinner pada input number jika ada */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        
+        /* Memastikan elemen di dalam tiket tidak pecah saat di-screenshot */
+        #printableTicket {
+            background-color: white; /* Penting untuk html2canvas */
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen font-sans text-slate-800 flex items-center justify-center p-4">
 
-📞 Reservasi & Informasi
-Admin Mira
-WhatsApp: 082260311434
+    <div class="w-full max-w-md relative pb-10">
 
-✨ Liberty Trans – Travel Pangandaran, Majalengka, Bandung, Jabodetabek yang nyaman untuk setiap perjalanan Anda.
+        <!-- ========================================== -->
+        <!-- HALAMAN 1: FORMULIR PEMESANAN TRAVEL       -->
+        <!-- ========================================== -->
+        <div id="formSection" class="bg-white rounded-2xl shadow-xl overflow-hidden fade-in">
+            <!-- Header Form -->
+            <div class="bg-slate-900 p-6 text-white text-center relative overflow-hidden">
+                <i class="ph-fill ph-steering-wheel absolute -right-6 -bottom-6 text-slate-700 opacity-50 text-8xl transform rotate-[-20deg]"></i>
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="bg-amber-500 text-slate-900 p-2 rounded-xl mb-3 shadow-lg">
+                        <i class="ph-fill ph-van text-4xl"></i>
+                    </div>
+                    <h1 class="text-2xl font-black tracking-wide uppercase">Liberty Trans</h1>
+                    <p class="text-amber-400 text-xs font-bold mt-1 tracking-widest uppercase">Aman, Nyaman, Terpercaya</p>
+                </div>
+            </div>
+
+            <form id="travelForm" class="p-6 space-y-5">
+                <!-- Promo Text -->
+                <div class="bg-amber-50 border border-amber-200 p-3 rounded-lg flex gap-3 items-start">
+                    <i class="ph-fill ph-sparkle text-amber-500 text-xl mt-0.5"></i>
+                    <p class="text-xs text-amber-800 font-medium leading-relaxed">
+                        Booking lebih awal untuk perjalanan liburan atau mudik yang lebih tenang dan nyaman bersama kami!
+                    </p>
+                </div>
+
+                <!-- Nama & No WA -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Nama Pemesan</label>
+                        <div class="relative">
+                            <i class="ph ph-user absolute left-3 top-2.5 text-slate-400 text-lg"></i>
+                            <input type="text" id="inputNama" required placeholder="Nama Lengkap" class="w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all text-sm font-medium text-slate-700">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">No. WhatsApp</label>
+                        <div class="relative">
+                            <i class="ph ph-whatsapp-logo absolute left-3 top-2.5 text-slate-400 text-lg"></i>
+                            <input type="tel" id="inputWa" required placeholder="08..." class="w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all text-sm font-medium text-slate-700">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pilihan Layanan & Rute (DROPDOWN) -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Jenis Layanan</label>
+                        <div class="relative">
+                            <i class="ph ph-briefcase absolute left-3 top-2.5 text-slate-400 text-lg pointer-events-none"></i>
+                            <select id="inputLayanan" required class="w-full pl-10 pr-3 py-2.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all appearance-none cursor-pointer text-sm font-bold text-slate-700 shadow-sm">
+                                <option value="Travel Reguler">🚐 Travel Reguler</option>
+                                <option value="Charter Mobil">🚐 Charter Mobil / Carter Travel</option>
+                                <option value="Antar Jemput Bandara">✈️ Antar Jemput Bandara</option>
+                                <option value="Drop In/Out Bandara">📍 Drop In – Drop Out Bandara</option>
+                                <option value="Kirim Paket">📦 Kirim Paket Barang & Dokumen</option>
+                            </select>
+                            <i class="ph ph-caret-down absolute right-3 top-3 text-slate-400 pointer-events-none"></i>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Rute Perjalanan</label>
+                        <div class="relative">
+                            <i class="ph ph-map-pin-line absolute left-3 top-2.5 text-slate-400 text-lg pointer-events-none"></i>
+                            <select id="inputRute" required class="w-full pl-10 pr-3 py-2.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all appearance-none cursor-pointer text-sm font-bold text-slate-700 shadow-sm">
+                                <option value="" disabled selected>Pilih Rute Tujuan...</option>
+                                <optgroup label="Dari Pangandaran">
+                                    <option value="Pangandaran - Bandung">Pangandaran ➡️ Bandung</option>
+                                    <option value="Pangandaran - Jabodetabek">Pangandaran ➡️ Jabodetabek</option>
+                                    <option value="Pangandaran - Majalengka">Pangandaran ➡️ Majalengka</option>
+                                    <option value="Pangandaran - Bandara">Pangandaran ➡️ Bandara</option>
+                                </optgroup>
+                                <optgroup label="Menuju Pangandaran">
+                                    <option value="Bandung - Pangandaran">Bandung ➡️ Pangandaran</option>
+                                    <option value="Jabodetabek - Pangandaran">Jabodetabek ➡️ Pangandaran</option>
+                                    <option value="Majalengka - Pangandaran">Majalengka ➡️ Pangandaran</option>
+                                    <option value="Bandara - Pangandaran">Bandara ➡️ Pangandaran</option>
+                                </optgroup>
+                                <optgroup label="Rute Lainnya">
+                                    <option value="Bandung - Bandara">Bandung ➡️ Bandara</option>
+                                    <option value="Bandara - Bandung">Bandara ➡️ Bandung</option>
+                                </optgroup>
+                            </select>
+                            <i class="ph ph-caret-down absolute right-3 top-3 text-slate-400 pointer-events-none"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detail Alamat Jemput & Antar -->
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Detail Alamat Jemput</label>
+                        <textarea id="inputJemput" required rows="2" placeholder="Nama jalan, patokan, gang, atau RT/RW..." class="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all resize-none text-sm text-slate-700"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Detail Alamat Tujuan (Antar)</label>
+                        <textarea id="inputAntar" required rows="2" placeholder="Alamat lengkap tujuan pengantaran..." class="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all resize-none text-sm text-slate-700"></textarea>
+                    </div>
+                </div>
+
+                <!-- Tanggal & Jumlah Penumpang -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Tanggal</label>
+                        <div class="relative">
+                            <i class="ph ph-calendar-blank absolute left-3 top-2.5 text-slate-400 text-lg"></i>
+                            <input type="date" id="inputTanggal" required class="w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all text-sm font-medium text-slate-700">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Jumlah</label>
+                        <div class="relative">
+                            <i class="ph ph-users absolute left-3 top-2.5 text-slate-400 text-lg pointer-events-none"></i>
+                            <select id="inputJumlah" required class="w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all appearance-none cursor-pointer text-sm font-medium text-slate-700">
+                                <option value="1 Orang">1 Orang</option>
+                                <option value="2 Orang">2 Orang</option>
+                                <option value="3 Orang">3 Orang</option>
+                                <option value="4 Orang">4 Orang</option>
+                                <option value="5 Orang">5 Orang</option>
+                                <option value="Rombongan (>5)">Rombongan (>5)</option>
+                                <option value="Carter 1 Mobil">Carter 1 Mobil</option>
+                                <option value="Hanya Barang/Paket">Barang/Paket Saja</option>
+                            </select>
+                            <i class="ph ph-caret-down absolute right-3 top-3 text-slate-400 pointer-events-none"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tombol Submit -->
+                <button type="submit" class="w-full bg-slate-900 text-amber-400 font-bold py-4 rounded-lg hover:bg-slate-800 transition-colors shadow-xl shadow-slate-900/20 flex justify-center items-center gap-2 mt-6 text-lg uppercase tracking-wider">
+                    <i class="ph-fill ph-ticket text-2xl"></i> Buat Tiket
+                </button>
+            </form>
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- HALAMAN 2: TAMPILAN E-TICKET LIBERTY TRANS   -->
+        <!-- ========================================== -->
+        <div id="ticketSection" class="hidden fade-in">
+            <!-- Header Pesan Berhasil -->
+            <div class="text-center mb-5">
+                <div class="w-14 h-14 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-2 shadow-sm">
+                    <i class="ph-fill ph-check-circle text-3xl"></i>
+                </div>
+                <h2 class="text-xl font-black text-slate-800 uppercase">Pesanan Diterima!</h2>
+                <p class="text-slate-500 text-sm mt-1 font-medium px-4">Langkah terakhir: Kirim tiket ini ke WhatsApp Admin untuk konfirmasi pembayaran.</p>
+            </div>
+
+            <!-- KARTU TIKET BOARDING PASS 4:3 (LEBIH PROFESIONAL) -->
+            <div class="shadow-2xl rounded-xl overflow-hidden border border-slate-300">
+                <!-- ID pembungkus untuk area yang akan di-screenshot -->
+                <div id="printableTicket" class="relative bg-white aspect-[4/3] flex flex-col w-full mx-auto overflow-hidden">
+                    
+                    <!-- Header Kartu -->
+                    <div class="bg-slate-900 px-5 py-3 flex justify-between items-center shrink-0">
+                        <div class="flex items-center gap-2">
+                            <div class="bg-amber-500 p-1.5 rounded-lg flex items-center justify-center">
+                                <i class="ph-fill ph-van text-slate-900 text-xl"></i>
+                            </div>
+                            <div class="flex flex-col">
+                                <h3 class="font-black text-base tracking-widest uppercase text-white leading-none">Liberty Trans</h3>
+                                <p class="text-[7px] text-amber-400 tracking-[0.25em] mt-1 font-bold">EXECUTIVE SHUTTLE</p>
+                            </div>
+                        </div>
+                        <p id="displayLayanan" class="text-[9px] font-black text-slate-900 uppercase tracking-wider bg-amber-500 px-2 py-1.5 rounded-md shadow-sm">Travel Reguler</p>
+                    </div>
+
+                    <!-- Isi Kartu: Background & Layout Grid -->
+                    <div class="flex-1 flex flex-col p-4 sm:p-5 bg-slate-50 relative gap-3 sm:gap-4 justify-between border-b border-dashed border-slate-300">
+                        <!-- Background Watermark -->
+                        <i class="ph-fill ph-steering-wheel absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-slate-200 opacity-50 text-8xl sm:text-9xl z-0 pointer-events-none"></i>
+
+                        <!-- Baris 1: Rute & Booking Code -->
+                        <div class="flex flex-row justify-between items-stretch gap-3 relative z-10">
+                            <!-- Rute -->
+                            <div class="flex-1 bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                                <div class="text-center w-[40%] flex flex-col items-center justify-center">
+                                    <p class="text-[8px] sm:text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Berangkat</p>
+                                    <h3 id="displayDari" class="text-xs sm:text-sm font-black text-slate-800 uppercase leading-tight text-center break-words w-full">PANGANDARAN</h3>
+                                </div>
+                                <div class="flex flex-col items-center justify-center px-1 shrink-0">
+                                    <i class="ph-bold ph-arrow-right text-amber-500 text-lg sm:text-xl"></i>
+                                </div>
+                                <div class="text-center w-[40%] flex flex-col items-center justify-center">
+                                    <p class="text-[8px] sm:text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Tujuan</p>
+                                    <h3 id="displayTujuan" class="text-xs sm:text-sm font-black text-slate-800 uppercase leading-tight text-center break-words w-full">BANDUNG</h3>
+                                </div>
+                            </div>
+
+                            <!-- Kode Booking -->
+                            <div class="bg-amber-50 px-3 py-2 rounded-xl border border-amber-200 flex flex-col justify-center items-center shrink-0 min-w-[110px] sm:min-w-[130px] shadow-sm">
+                                <p class="text-[8px] font-bold text-amber-700 uppercase tracking-widest mb-1">Booking ID</p>
+                                <p id="displayTicketId" class="text-[10px] sm:text-xs font-black text-slate-900 tracking-wider text-center">LBT-260310-1455-A8F</p>
+                            </div>
+                        </div>
+
+                        <!-- Baris 2: Info Penumpang Grid -->
+                        <div class="grid grid-cols-4 gap-2 relative z-10">
+                            <div class="bg-white p-2 sm:p-2.5 rounded-lg border border-slate-200 shadow-sm col-span-2 flex flex-col justify-center">
+                                <p class="text-[7px] sm:text-[8px] font-bold text-slate-400 uppercase tracking-widest">Nama Pemesan</p>
+                                <p id="displayNama" class="font-bold text-slate-800 text-[10px] sm:text-xs mt-0.5 truncate uppercase">Budi Santoso</p>
+                            </div>
+                            <div class="bg-white p-2 sm:p-2.5 rounded-lg border border-slate-200 shadow-sm flex flex-col justify-center">
+                                <p class="text-[7px] sm:text-[8px] font-bold text-slate-400 uppercase tracking-widest">Tanggal</p>
+                                <p id="displayTanggal" class="font-bold text-slate-800 text-[10px] sm:text-xs mt-0.5 whitespace-nowrap">15 Agu 2026</p>
+                            </div>
+                            <div class="bg-white p-2 sm:p-2.5 rounded-lg border border-slate-200 shadow-sm flex flex-col justify-center">
+                                <p class="text-[7px] sm:text-[8px] font-bold text-slate-400 uppercase tracking-widest">Jumlah</p>
+                                <p id="displayJumlah" class="font-bold text-slate-800 text-[10px] sm:text-xs mt-0.5 whitespace-nowrap">2 Orang</p>
+                            </div>
+                        </div>
+
+                        <!-- Baris 3: Alamat Detail -->
+                        <div class="bg-white p-3 rounded-lg border border-slate-200 shadow-sm flex-1 flex flex-col justify-center gap-2 relative z-10 overflow-hidden">
+                            <div class="flex gap-2.5 items-start">
+                                <i class="ph-fill ph-map-pin text-amber-500 text-sm sm:text-base shrink-0 mt-0.5"></i>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-[7px] sm:text-[8px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">Titik Jemput</p>
+                                    <p id="displayJemput" class="text-[9px] sm:text-[10px] font-semibold text-slate-700 leading-snug line-clamp-2 break-words">Jalan Raya Babakan No 12, Pangandaran</p>
+                                </div>
+                            </div>
+                            <div class="w-full h-px bg-slate-100 my-0.5"></div>
+                            <div class="flex gap-2.5 items-start">
+                                <i class="ph-fill ph-flag-checkered text-slate-500 text-sm sm:text-base shrink-0 mt-0.5"></i>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-[7px] sm:text-[8px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">Titik Antar</p>
+                                    <p id="displayAntar" class="text-[9px] sm:text-[10px] font-semibold text-slate-700 leading-snug line-clamp-2 break-words">Terminal Pasteur, Bandung</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Kartu & Barcode -->
+                    <div class="bg-white h-12 shrink-0 flex items-center justify-between px-5 relative z-10">
+                        <div class="flex items-center gap-2">
+                            <i class="ph-fill ph-check-verified text-green-500 text-lg"></i>
+                            <p class="text-[8px] text-slate-400 font-bold uppercase tracking-widest">Valid Boarding Pass</p>
+                        </div>
+                        <div class="flex h-6 items-center opacity-80 gap-[1.5px]" id="barcodeContainer"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Aksi Akhir -->
+            <div class="mt-6 space-y-3">
+                <button id="btnKirimWa" onclick="sendToWhatsApp()" class="w-full bg-[#25D366] text-white font-black uppercase tracking-wide py-4 rounded-xl hover:bg-[#1ebe57] transition-all shadow-lg shadow-green-500/30 flex justify-center items-center gap-2 text-lg active:scale-95">
+                    <i class="ph-fill ph-whatsapp-logo text-3xl"></i> Kirim ke Admin Mira
+                </button>
+                <button onclick="resetForm()" class="w-full bg-transparent text-slate-500 font-bold py-3 rounded-xl hover:bg-slate-200 transition-colors flex justify-center items-center gap-2 text-sm uppercase tracking-wide">
+                    Buat Pesanan Baru
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // KONFIGURASI NOMOR WA ADMIN MIRA
+        // ==========================================
+        const NOMOR_WA_ADMIN = "6282260311434"; 
+
+        const formSection = document.getElementById('formSection');
+        const ticketSection = document.getElementById('ticketSection');
+        const travelForm = document.getElementById('travelForm');
+
+        // Elemen Output Tiket
+        const displayTicketId = document.getElementById('displayTicketId');
+        const displayLayanan = document.getElementById('displayLayanan');
+        const displayDari = document.getElementById('displayDari');
+        const displayTujuan = document.getElementById('displayTujuan');
+        const displayTanggal = document.getElementById('displayTanggal');
+        const displayJumlah = document.getElementById('displayJumlah');
+        const displayNama = document.getElementById('displayNama');
+        const displayJemput = document.getElementById('displayJemput');
+        const displayAntar = document.getElementById('displayAntar');
+        const barcodeContainer = document.getElementById('barcodeContainer');
+
+        let currentBookingData = {}; 
+
+        // Set minimal tanggal hari ini
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById("inputTanggal").setAttribute('min', today);
+
+        // Format Booking Code menyertakan Tanggal, Jam, & Random
+        function generateBookingCode() {
+            const now = new Date();
+            // Format: YYMMDD
+            const yy = String(now.getFullYear()).slice(-2);
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            // Format: HHMM
+            const hh = String(now.getHours()).padStart(2, '0');
+            const min = String(now.getMinutes()).padStart(2, '0');
+            
+            // 3 Karakter Acak
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let randomStr = '';
+            for (let i = 0; i < 3; i++) {
+                randomStr += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            
+            // Hasil: LBT-240315-1430-A8F
+            return `LBT-${yy}${mm}${dd}-${hh}${min}-${randomStr}`;
+        }
+
+        // Visual Barcode Disesuaikan
+        function generateBarcode() {
+            barcodeContainer.innerHTML = ''; 
+            const numLines = 35; 
+            for(let i=0; i<numLines; i++) {
+                const line = document.createElement('div');
+                const width = Math.floor(Math.random() * 3) + 1; 
+                line.style.width = width + 'px';
+                line.style.height = '100%';
+                line.style.backgroundColor = '#0f172a'; // Warna tegas slate-900
+                barcodeContainer.appendChild(line);
+            }
+        }
+
+        function formatDateIndo(dateString) {
+            const date = new Date(dateString);
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+        }
+
+        travelForm.addEventListener('submit', function(e) {
+            e.preventDefault(); 
+
+            // Ambil Rute (Contoh string: "Pangandaran - Jabodetabek")
+            const rutePilihan = document.getElementById('inputRute').value;
+            const splitRute = rutePilihan.split(' - ');
+            let kotaDari = splitRute[0] || "-";
+            let kotaTujuan = splitRute[1] || "-";
+            
+            // Singkat nama rute jika terlalu panjang agar muat di tiket
+            if(kotaDari === "Pangandaran") kotaDari = "PND";
+            if(kotaTujuan === "Pangandaran") kotaTujuan = "PND";
+
+            currentBookingData = {
+                kode: generateBookingCode(),
+                layanan: document.getElementById('inputLayanan').value,
+                nama: document.getElementById('inputNama').value,
+                nowa: document.getElementById('inputWa').value,
+                ruteFull: rutePilihan,
+                dari: kotaDari,
+                tujuan: kotaTujuan,
+                jemput: document.getElementById('inputJemput').value,
+                antar: document.getElementById('inputAntar').value,
+                tanggalFormatted: formatDateIndo(document.getElementById('inputTanggal').value),
+                jumlah: document.getElementById('inputJumlah').value
+            };
+
+            // Masukkan data ke UI Tiket
+            displayTicketId.textContent = currentBookingData.kode;
+            displayLayanan.textContent = currentBookingData.layanan;
+            displayNama.textContent = currentBookingData.nama;
+            
+            displayDari.textContent = splitRute[0]; // Tetap tampilkan full name di UI
+            displayTujuan.textContent = splitRute[1];
+            
+            displayTanggal.textContent = currentBookingData.tanggalFormatted;
+            displayJumlah.textContent = currentBookingData.jumlah;
+            
+            displayJemput.textContent = currentBookingData.jemput;
+            displayAntar.textContent = currentBookingData.antar;
+
+            generateBarcode();
+
+            formSection.classList.add('hidden');
+            ticketSection.classList.remove('hidden');
+            
+            window.scrollTo(0, 0);
+        });
+
+        // Fungsi async untuk merubah tiket menjadi gambar lalu mengirimkannya
+        async function sendToWhatsApp() {
+            const btn = document.getElementById('btnKirimWa');
+            const originalText = btn.innerHTML;
+            
+            // Ubah tombol jadi status loading agar user tahu sedang diproses
+            btn.innerHTML = `<i class="ph ph-spinner animate-spin text-3xl"></i> Memproses...`;
+            btn.disabled = true;
+
+            // Siapkan Teks Keterangan yang akan dikirim
+            const textMessage = `*Halo Admin Mira, saya ingin booking Liberty Trans* ✨\n\n` +
+                                `*Kode Booking:* ${currentBookingData.kode}\n` +
+                                `*Layanan:* ${currentBookingData.layanan}\n` +
+                                `*Nama:* ${currentBookingData.nama}\n` +
+                                `*No WA:* ${currentBookingData.nowa}\n\n` +
+                                `*Rute:* ${currentBookingData.ruteFull}\n` +
+                                `*Tanggal Berangkat:* ${currentBookingData.tanggalFormatted}\n` +
+                                `*Jumlah:* ${currentBookingData.jumlah}\n\n` +
+                                `📍 *Detail Penjemputan:*\n${currentBookingData.jemput}\n\n` +
+                                `📍 *Detail Tujuan/Antar:*\n${currentBookingData.antar}\n\n` +
+                                `_Mohon info ketersediaan armada dan total biayanya. Terima kasih!_`;
+
+            try {
+                // Konversi desain HTML tiket menjadi file Gambar (Canvas)
+                const ticketElement = document.getElementById('printableTicket');
+                
+                // Konfigurasi html2canvas agar hasilnya HD
+                const canvas = await html2canvas(ticketElement, { 
+                    scale: 3, // Kualitas HD
+                    useCORS: true, // Izinkan memuat ikon dari CDN luar
+                    backgroundColor: "#ffffff",
+                    logging: false
+                });
+                
+                canvas.toBlob(async (blob) => {
+                    const file = new File([blob], `Tiket-${currentBookingData.kode}.png`, { type: 'image/png' });
+                    
+                    // Coba gunakan fitur "Share" bawaan HP
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        try {
+                            await navigator.share({
+                                files: [file],
+                                title: 'Tiket Liberty Trans',
+                                text: textMessage
+                            });
+                        } catch (error) {
+                            console.log('Share dibatalkan atau error:', error);
+                            fallbackKirim(textMessage, canvas.toDataURL('image/png'));
+                        }
+                    } else {
+                        // Fallback jika tidak support web share (misal di laptop/browser lama)
+                        fallbackKirim(textMessage, canvas.toDataURL('image/png'));
+                    }
+                    
+                    // Kembalikan tombol
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }, 'image/png');
+
+            } catch (err) {
+                console.error("Gagal membuat gambar tiket:", err);
+                alert("Maaf, terjadi kesalahan saat memproses tiket. Anda akan diarahkan ke WhatsApp versi teks.");
+                // Jika gagal buat gambar, kirim teksnya saja
+                const encodedText = encodeURIComponent(textMessage);
+                const waLink = `https://wa.me/${NOMOR_WA_ADMIN}?text=${encodedText}`;
+                window.open(waLink, '_blank');
+                
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        // Fungsi cadangan otomatis download jika gagal share otomatis
+        function fallbackKirim(textMessage, dataUrl) {
+            const link = document.createElement('a');
+            link.download = `Tiket-${currentBookingData.kode}.png`;
+            link.href = dataUrl;
+            link.click();
+            
+            setTimeout(() => {
+                alert("Gambar tiket telah otomatis di-Download.\n\nAnda akan diarahkan ke WhatsApp, silakan 'Lampirkan/Attach' gambar tiket yang baru didownload tadi ke dalam chat.");
+                const encodedText = encodeURIComponent(textMessage);
+                const waLink = `https://wa.me/${NOMOR_WA_ADMIN}?text=${encodedText}`;
+                window.open(waLink, '_blank');
+            }, 500);
+        }
+
+        function resetForm() {
+            travelForm.reset();
+            ticketSection.classList.add('hidden');
+            formSection.classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
+
+
