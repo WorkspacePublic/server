@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Liberty Trans - Reservasi Tiket</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Maps API -->
+    <script src="https://maps.googleapis.com/maps/api/js?v=3.exp"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --ios-blue: #007AFF;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        /* Liquid Glass Effect */
+        .liquid-glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .input-glass {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            padding: 12px 16px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .input-glass:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--ios-blue);
+            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.2);
+        }
+
+        #map {
+            height: 300px;
+            width: 100%;
+            border-radius: 20px;
+            margin-top: 10px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #007AFF 0%, #0051FF 100%);
+            border-radius: 15px;
+            font-weight: 600;
+            padding: 16px;
+            transition: transform 0.2s active;
+            box-shadow: 0 10px 20px rgba(0, 122, 255, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 8px;
+            margin-left: 4px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        /* Floating Animation */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .float-icon { animation: float 4s ease-in-out infinite; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-md mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <div class="inline-block p-4 liquid-glass mb-4 float-icon">
+                <i class="fas fa-shuttle-van text-4xl text-blue-400"></i>
+            </div>
+            <h1 class="text-3xl font-bold tracking-tight">Liberty Trans</h1>
+            <p class="text-blue-300 opacity-80">E-Ticketing System v26.0</p>
+        </header>
+
+        <!-- Form Container -->
+        <div class="liquid-glass p-6 space-y-6 mb-20">
+            <!-- Personal Info -->
+            <section>
+                <h2 class="section-title">Informasi Penumpang</h2>
+                <div class="space-y-4">
+                    <input type="text" id="nama" class="input-glass" placeholder="Nama Lengkap">
+                    <input type="tel" id="whatsapp" class="input-glass" placeholder="Nomor WhatsApp">
+                </div>
+            </section>
+
+            <!-- Travel Info -->
+            <section>
+                <h2 class="section-title">Detail Perjalanan</h2>
+                <div class="space-y-4">
+                    <select id="rute" class="input-glass">
+                        <option value="" disabled selected>Pilih Rute Perjalanan</option>
+                        <option value="Pangandaran - Bandung">Pangandaran ⇄ Bandung</option>
+                        <option value="Pangandaran - Jabodetabek">Pangandaran ⇄ Jabodetabek</option>
+                        <option value="Pangandaran - Majalengka">Pangandaran ⇄ Majalengka</option>
+                        <option value="Bandung - Bandara">Bandung ⇄ Bandara</option>
+                        <option value="Drop Out Bandara">Drop In - Drop Out Bandara</option>
+                    </select>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="date" id="tanggal" class="input-glass">
+                        <select id="jam" class="input-glass">
+                            <option value="Pagi (08:00)">Pagi (08:00)</option>
+                            <option value="Siang (13:00)">Siang (13:00)</option>
+                            <option value="Malam (20:00)">Malam (20:00)</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Location Section -->
+            <section>
+                <h2 class="section-title">Titik Penjemputan (Maps)</h2>
+                <p class="text-xs text-blue-200 mb-2">*Klik/Tap pada peta untuk menentukan titik jemput</p>
+                <div id="map"></div>
+                <input type="text" id="lokasi_detail" class="input-glass mt-3" placeholder="Detail Alamat (Contoh: Depan Indomaret)">
+                <input type="hidden" id="coords">
+            </section>
+
+            <!-- Additional Info -->
+            <section>
+                <h2 class="section-title">Tambahan</h2>
+                <textarea id="catatan" class="input-glass h-24" placeholder="Catatan tambahan (Banyak barang, rombongan, dll)"></textarea>
+            </section>
+
+            <!-- Submit Button -->
+            <button onclick="sendTicket()" class="w-full btn-primary text-white flex items-center justify-center gap-2">
+                <i class="fab fa-whatsapp text-xl"></i>
+                Kirim Tiket ke Admin Mira
+            </button>
+        </div>
+
+        <footer class="text-center text-xs text-white opacity-40 pb-10">
+            &copy; 2026 Liberty Trans. All Rights Reserved.
+        </footer>
+    </div>
+
+    <!-- Script Logic -->
+    <script>
+        let map;
+        let marker;
+        const defaultLocation = { lat: -7.6833, lng: 108.4833 }; // Pangandaran Area
+
+        function initMap() {
+            map = new google.maps.Map(document.getElementById("map"), {
+                zoom: 14,
+                center: defaultLocation,
+                disableDefaultUI: true,
+                styles: [
+                    { "elementType": "geometry", "stylers": [{ "color": "#242f3e" }] },
+                    { "elementType": "labels.text.fill", "stylers": [{ "color": "#746855" }] },
+                    { "elementType": "labels.text.stroke", "stylers": [{ "color": "#242f3e" }] },
+                    { "featureType": "road", "elementType": "geometry", "stylers": [{ "color": "#38414e" }] }
+                ]
+            });
+
+            marker = new google.maps.Marker({
+                position: defaultLocation,
+                map: map,
+                draggable: true,
+                animation: google.maps.Animation.DROP
+            });
+
+            // Handle Click on Map
+            map.addListener("click", (e) => {
+                placeMarker(e.latLng);
+            });
+
+            // Handle Marker Drag
+            marker.addListener("dragend", () => {
+                updateCoords(marker.getPosition());
+            });
+
+            // Try to get user's current location
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((position) => {
+                    const pos = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+                    map.setCenter(pos);
+                    placeMarker(pos);
+                });
+            }
+        }
+
+        function placeMarker(location) {
+            marker.setPosition(location);
+            updateCoords(location);
+        }
+
+        function updateCoords(latLng) {
+            document.getElementById('coords').value = `${latLng.lat()},${latLng.lng()}`;
+        }
+
+        function sendTicket() {
+            const nama = document.getElementById('nama').value;
+            const wa = document.getElementById('whatsapp').value;
+            const rute = document.getElementById('rute').value;
+            const tgl = document.getElementById('tanggal').value;
+            const jam = document.getElementById('jam').value;
+            const detail = document.getElementById('lokasi_detail').value;
+            const coords = document.getElementById('coords').value;
+            const catatan = document.getElementById('catatan').value;
+
+            if (!nama || !rute || !tgl || !detail) {
+                alert("Mohon lengkapi semua data dan titik penjemputan.");
+                return;
+            }
+
+            const mapLink = `https://www.google.com/maps?q=${coords}`;
+            
+            const message = `*LIBERTY TRANS - TIKET BARU*%0A` +
+                `--------------------------------%0A` +
+                `👤 *Penumpang:* ${nama}%0A` +
+                `📱 *WhatsApp:* ${wa}%0A` +
+                `🛣️ *Rute:* ${rute}%0A` +
+                `📅 *Tanggal:* ${tgl}%0A` +
+                `⏰ *Waktu:* ${jam}%0A%0A` +
+                `📍 *Titik Jemput:* ${detail}%0A` +
+                `🗺️ *Link Maps:* ${mapLink}%0A%0A` +
+                `📝 *Catatan:* ${catatan || '-'}%0A` +
+                `--------------------------------%0A` +
+                `_Dikirim via Liberty Trans Mobile v26_`;
+
+            const adminPhone = "6282260311434"; // Admin Mira
+            window.open(`https://wa.me/${adminPhone}?text=${message}`, '_blank');
+        }
+
+        // Load map on start
+        window.onload = initMap;
+    </script>
+</body>
+</html>
+
